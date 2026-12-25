@@ -56,6 +56,10 @@ CSV 格式（首列標題，缺值留空）：`name,do,bod,ss,nh3,sd,chla,tp_ug,
 
 MIT License，創作者 HHHuang。
 
+## Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/rpi`、`/ctsi`、`/classify` 指令查詢、`/status` 狀態查詢與訂閱變更推播（snapshot 去重）。token 只走環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ---
 
 ## English
@@ -87,6 +91,10 @@ Or run the Release binary directly (`PORT` overrides the port; `IDLE_TIMEOUT_SEC
 ### License
 
 MIT License, creator HHHuang.
+
+## Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/rpi`, `/ctsi`, `/classify` queries, `/status`, plus subscription change pushes (snapshot de-duplication). Token via environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 <!-- related-projects -->
 ## 相關專案 / Related projects
