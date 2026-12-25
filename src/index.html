@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan Water Quality RPI/CTSI</title>
+<style>
+:root{--bg:#f4f8fa;--card:#fff;--ink:#16303c;--mut:#5b7280;--acc:#0e7c9c;--line:#d7e4ea;
+--g:#2e9e5b;--y:#d9a400;--o:#e07b24;--r:#d23c3c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#0b4f68,#0e7c9c);color:#fff;padding:22px 20px}
+header h1{margin:0 0 6px;font-size:26px}header p{margin:0;opacity:.9;max-width:900px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;
+padding:9px 15px;cursor:pointer;font-size:15px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{font-size:14px;color:var(--mut);display:block}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:16px;margin-top:4px}
+textarea{font-family:ui-monospace,monospace;font-size:13px;min-height:130px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.big{font-size:42px;font-weight:700}
+.badge{display:inline-block;padding:5px 14px;border-radius:99px;color:#fff;font-weight:600}
+.b0{background:var(--g)}.b1{background:var(--y)}.b2{background:var(--o)}.b3{background:var(--r)}
+.bar-row{display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.track{background:#e7eff3;border-radius:6px;height:16px;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:6px;transition:width .4s}
+table{border-collapse:collapse;width:100%;font-size:14px;overflow-x:auto;display:block}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;white-space:nowrap}
+th{background:#eaf3f7}.pass{color:var(--g);font-weight:700}.fail{color:var(--r);font-weight:700}
+small,.src{color:var(--mut);font-size:13px;line-height:1.6}
+h2{margin:0 0 12px;font-size:20px}.hide{display:none}
+@media(max-width:560px){.bar-row{grid-template-columns:90px 1fr 56px}.big{font-size:34px}}
+</style></head><body>
+<header><h1 data-i18n="title"></h1><p data-i18n="subtitle"></p></header>
+<div class="wrap">
+<div class="bar" id="tabs">
+ <button data-tab="rpi" class="on" data-i18n="tabRpi"></button>
+ <button data-tab="ctsi" data-i18n="tabCtsi"></button>
+ <button data-tab="cls" data-i18n="tabCls"></button>
+ <button data-tab="batch" data-i18n="tabBatch"></button>
+ <span style="flex:1"></span>
+ <button id="langBtn">English</button>
+</div>
+
+<section class="card" id="sec-rpi"><h2 data-i18n="rpiH"></h2>
+ <div class="grid">
+  <label><span data-i18n="do"></span> (mg/L)<input id="r-do" type="number" step="any" value="5.2"></label>
+  <label><span data-i18n="bod"></span> (mg/L)<input id="r-bod" type="number" step="any" value="3.8"></label>
+  <label><span data-i18n="ss"></span> (mg/L)<input id="r-ss" type="number" step="any" value="35"></label>
+  <label><span data-i18n="nh3"></span> (mg/L)<input id="r-nh3" type="number" step="any" value="0.8"></label>
+ </div>
+ <div class="row"><button class="go" id="r-go" data-i18n="calc"></button>
+ <button id="r-sample" data-i18n="sample"></button></div>
+ <div id="r-out" style="margin-top:14px"></div>
+ <p class="src" data-i18n="rpiSrc"></p>
+ <div id="r-table"></div>
+</section>
+
+<section class="card hide" id="sec-ctsi"><h2 data-i18n="ctsiH"></h2>
+ <div class="grid">
+  <label><span data-i18n="sd"></span> (m)<input id="c-sd" type="number" step="any" value="1.8"></label>
+  <label><span data-i18n="chla"></span> (µg/L)<input id="c-chla" type="number" step="any" value="12"></label>
+  <label><span data-i18n="tpUg"></span> (µg/L)<input id="c-tp" type="number" step="any" value="35"></label>
+ </div>
+ <div class="row"><button class="go" id="c-go" data-i18n="calc"></button>
+ <button id="c-sample" data-i18n="sample"></button></div>
+ <div id="c-out" style="margin-top:14px"></div>
+ <p class="src" data-i18n="ctsiSrc"></p>
+</section>
+
+<section class="card hide" id="sec-cls"><h2 data-i18n="clsH"></h2>
+ <p class="src" data-i18n="clsNote"></p>
+ <div class="grid">
+  <label>pH<input id="k-ph" type="number" step="any" value="7.4"></label>
+  <label><span data-i18n="do"></span> (mg/L)<input id="k-do" type="number" step="any" value="5.8"></label>
+  <label><span data-i18n="bod"></span> (mg/L)<input id="k-bod" type="number" step="any" value="1.6"></label>
+  <label><span data-i18n="ss"></span> (mg/L)<input id="k-ss" type="number" step="any" value="18"></label>
+  <label><span data-i18n="nh3"></span> (mg/L)<input id="k-nh3" type="number" step="any" value="0.22"></label>
+  <label><span data-i18n="tpMg"></span> (mg/L)<input id="k-tp" type="number" step="any" value="0.04"></label>
+ </div>
+ <div class="row"><button class="go" id="k-go" data-i18n="calc"></button>
+ <button id="k-sample" data-i18n="sample"></button></div>
+ <div id="k-out" style="margin-top:14px"></div>
+ <div id="k-table" style="margin-top:12px"></div>
+</section>
+
+<section class="card hide" id="sec-batch"><h2 data-i18n="batchH"></h2>
+ <p class="src" data-i18n="batchNote"></p>
+ <textarea id="b-csv" spellcheck="false"></textarea>
+ <div class="row"><button class="go" id="b-go" data-i18n="calc"></button>
+ <button id="b-sample" data-i18n="sample"></button>
+ <label style="cursor:pointer"><span data-i18n="upload"></span>
+ <input id="b-file" type="file" accept=".csv,text/csv" style="width:auto"></label>
+ <button id="b-dl" class="hide" data-i18n="download"></button></div>
+ <div id="b-out" style="margin-top:14px"></div>
+</section>
+
+<p class="src" data-i18n="footer"></p>
+</div>
+<script>
+const I={
+zh:{title:"台灣水質指標 RPI / CTSI 計算",subtitle:"河川污染指數、水庫卡爾森優養指數與地面水體分類對照，依台灣環境部公開標準計算。僅供參考，不取代官方監測判定。",
+tabRpi:"河川 RPI",tabCtsi:"水庫 CTSI",tabCls:"水體分類",tabBatch:"批次 CSV",calc:"計算",sample:"範例資料",
+rpiH:"河川污染指數 RPI",ctsiH:"水庫卡爾森指數 CTSI",clsH:"地面水體分類對照（甲～戊類）",batchH:"批次 CSV 匯入計算",
+do:"溶氧量 DO",bod:"生化需氧量 BOD5",ss:"懸浮固體 SS",nh3:"氨氮 NH3-N",sd:"透明度 SD",chla:"葉綠素 a Chl-a",
+tpUg:"總磷 TP",tpMg:"總磷 TP",points:"點數",level:"等級",result:"結果",station:"測站",
+rpiSrc:"出處：環境部全國環境水質監測資訊網「河川污染指數 RPI」（2013 年修訂基準）；RPI 為四項點數（1/3/6/10）平均，≤2.0 未（稍）受污染、2.0–3.0 輕度、3.1–6.0 中度、>6.0 嚴重污染。",
+ctsiSrc:"出處：環境部全國環境水質監測資訊網「卡爾森指數 CTSI」；TSI(SD)=60−14.41·ln(SD)、TSI(Chl-a)=9.81·ln(Chl-a)+30.6、TSI(TP)=14.42·ln(TP)+4.15，CTSI 為三者平均；<40 貧養、40–50 普養、>50 優養。",
+clsNote:"依「地面水體分類及水質標準」附表一陸域地面水體（河川、湖泊）保護生活環境基準。留空項目不列入判定；戊類 SS 為定性標準（無漂浮物且無油污）；大腸桿菌採統計評定（P95／中位數），未納入單筆判定。",
+batchNote:"CSV 首列為標題：name,do,bod,ss,nh3,sd,chla,tp_ug,ph,tp_mg（tp_ug 為 µg/L、tp_mg 為 mg/L）。缺值留空，該列只計算可算的指標。最多 1000 列。",
+upload:"上傳 CSV",download:"下載結果 CSV",footer:"創作者：HHHuang｜MIT 授權｜標準出處見各分頁說明；計算結果僅供參考。",
+non_or_slightly_polluted:"未（稍）受污染",lightly_polluted:"輕度污染",moderately_polluted:"中度污染",severely_polluted:"嚴重污染",
+oligotrophic:"貧養",mesotrophic:"普養",eutrophic:"優養",single:"單一參數判定",
+bestClass:"符合之最佳分類",beyond:"超戊類（未達戊類）",class:"分類",pass:"符合",fail:"不符合",na:"—",
+useA:"一級公共用水、游泳",useB:"二級公共用水、一級水產用水",useC:"三級公共用水、二級水產用水、一級工業用水",
+useD:"灌溉用水、二級工業用水、環境保育",useE:"環境保育",uses:"適用性質",std:"基準",
+item:"項目",err:"輸入有誤，請檢查數值。",qual:"無漂浮物且無油污",
+sRpi:[["上游測站",7.4,1.2,8,0.08],["中游測站",5.2,3.8,35,0.8],["下游測站",2.8,9.5,80,2.2]],
+sCtsi:[["清澈水庫",6.5,1.8,8],["一般水庫",1.8,12,35],["優養水庫",0.6,45,110]]},
+en:{title:"Taiwan Water Quality RPI / CTSI Calculator",subtitle:"River Pollution Index, reservoir Carlson Trophic State Index, and surface-water classification, computed from Taiwan Ministry of Environment public standards. For reference only; not a substitute for official assessment.",
+tabRpi:"River RPI",tabCtsi:"Reservoir CTSI",tabCls:"Classification",tabBatch:"Batch CSV",calc:"Calculate",sample:"Sample data",
+rpiH:"River Pollution Index (RPI)",ctsiH:"Carlson Trophic State Index (CTSI)",clsH:"Surface-Water Classification (Class A-E)",batchH:"Batch CSV Import",
+do:"Dissolved oxygen DO",bod:"Biochemical oxygen demand BOD5",ss:"Suspended solids SS",nh3:"Ammonia nitrogen NH3-N",sd:"Transparency SD",chla:"Chlorophyll-a Chl-a",
+tpUg:"Total phosphorus TP",tpMg:"Total phosphorus TP",points:"Points",level:"Level",result:"Result",station:"Station",
+rpiSrc:"Source: Ministry of Environment, National Environmental Water Quality Monitoring Information Network, River Pollution Index (2013 revised criteria). RPI is the mean of four point scores (1/3/6/10): at most 2.0 non/slightly polluted, 2.0-3.0 lightly, 3.1-6.0 moderately, above 6.0 severely polluted.",
+ctsiSrc:"Source: Ministry of Environment, National Environmental Water Quality Monitoring Information Network, Carlson Trophic State Index. TSI(SD)=60-14.41 ln(SD), TSI(Chl-a)=9.81 ln(Chl-a)+30.6, TSI(TP)=14.42 ln(TP)+4.15; CTSI is their mean: below 40 oligotrophic, 40-50 mesotrophic, above 50 eutrophic.",
+clsNote:"Per Appendix 1 of the Surface Water Body Classification and Water Quality Standards (land surface waters: rivers and lakes), living-environment criteria. Blank fields are not assessed; Class E SS is qualitative (no floating matter or oil); E. coli uses statistical assessment (P95/median) and is excluded from single-sample checks.",
+batchNote:"First CSV row is the header: name,do,bod,ss,nh3,sd,chla,tp_ug,ph,tp_mg (tp_ug in ug/L, tp_mg in mg/L). Leave missing values blank; each row computes whatever it can. Up to 1000 rows.",
+upload:"Upload CSV",download:"Download results CSV",footer:"Creator: HHHuang | MIT License | See each tab for standard sources; results are for reference only.",
+non_or_slightly_polluted:"Non/slightly polluted",lightly_polluted:"Lightly polluted",moderately_polluted:"Moderately polluted",severely_polluted:"Severely polluted",
+oligotrophic:"Oligotrophic",mesotrophic:"Mesotrophic",eutrophic:"Eutrophic",single:"Single-parameter class",
+bestClass:"Best class met",beyond:"Beyond Class E",class:"Class",pass:"Pass",fail:"Fail",na:"-",
+useA:"Class-1 public water, swimming",useB:"Class-2 public water, class-1 aquaculture",useC:"Class-3 public water, class-2 aquaculture, class-1 industrial",
+useD:"Irrigation, class-2 industrial, environmental conservation",useE:"Environmental conservation",uses:"Designated uses",std:"Standard",
+item:"Parameter",err:"Invalid input, please check the values.",qual:"No floating matter or oil",
+sRpi:[["Upstream station",7.4,1.2,8,0.08],["Midstream station",5.2,3.8,35,0.8],["Downstream station",2.8,9.5,80,2.2]],
+sCtsi:[["Clear reservoir",6.5,1.8,8],["Typical reservoir",1.8,12,35],["Eutrophic reservoir",0.6,45,110]]}};
+let lang="zh",lastBatch=null;const t=k=>I[lang][k]||k;
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.trim();return v===""?null:Number(v)};
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+ if(!r.ok)throw new Error((await r.json()).error||r.status);return r.json()}
+const lvlIdx={non_or_slightly_polluted:0,lightly_polluted:1,moderately_polluted:2,severely_polluted:3,
+ oligotrophic:0,mesotrophic:1,eutrophic:3};
+const badge=l=>`<span class="badge b${lvlIdx[l]}">${t(l)}</span>`;
+const bar=(label,v,max,txt)=>`<div class="bar-row"><span>${label}</span><div class="track"><div class="fill" style="width:${Math.min(100,Math.max(0,v/max*100))}%"></div></div><span>${txt}</span></div>`;
+
+async function calcRpi(){try{const o=await post("/api/rpi",{do_mg_l:num("r-do"),bod5_mg_l:num("r-bod"),ss_mg_l:num("r-ss"),nh3n_mg_l:num("r-nh3")});
+ $("r-out").innerHTML=`<div class="row"><span class="big">${o.rpi.toFixed(2)}</span>${badge(o.level)}</div>`+
+ bar(t("do"),o.points.do,10,o.points.do+" "+t("points"))+bar(t("bod"),o.points.bod5,10,o.points.bod5+" "+t("points"))+
+ bar(t("ss"),o.points.ss,10,o.points.ss+" "+t("points"))+bar(t("nh3"),o.points.nh3n,10,o.points.nh3n+" "+t("points"));
+}catch(e){$("r-out").textContent=t("err")}}
+async function calcCtsi(){try{const o=await post("/api/ctsi",{sd_m:num("c-sd"),chla_ug_l:num("c-chla"),tp_ug_l:num("c-tp")});
+ $("c-out").innerHTML=`<div class="row"><span class="big">${o.ctsi.toFixed(2)}</span>${badge(o.level)}</div>`+
+ bar("TSI(SD)",o.tsi.sd,100,o.tsi.sd)+bar("TSI(Chl-a)",o.tsi.chla,100,o.tsi.chla)+bar("TSI(TP)",o.tsi.tp,100,o.tsi.tp)+
+ `<p class="src">${t("single")}: SD ${badge(o.single_parameter.sd)} Chl-a ${badge(o.single_parameter.chla)} TP ${badge(o.single_parameter.tp)}</p>`;
+}catch(e){$("c-out").textContent=t("err")}}
+const CLS=[["A","6.5-8.5","6.5+","1","25","0.1","0.02","useA"],["B","6.5-9.0","5.5+","2","25","0.3","0.05","useB"],
+["C","6.5-9.0","4.5+","4","40","0.3","-","useC"],["D","6.0-9.0","3+","8","100","-","-","useD"],
+["E","6.0-9.0","2+","10","qual","-","-","useE"]];
+function clsTable(){const head=`<tr><th>${t("class")}</th><th>pH</th><th>DO</th><th>BOD</th><th>SS</th><th>NH3-N</th><th>TP</th><th>${t("uses")}</th></tr>`;
+ $("k-table").innerHTML="<table>"+head+CLS.map(c=>`<tr><td>${lang==="zh"?"甲乙丙丁戊"["ABCDE".indexOf(c[0])]:c[0]}</td>`+
+ c.slice(1,7).map(v=>`<td>${v==="qual"?t("qual"):v}</td>`).join("")+`<td style="white-space:normal">${t(c[7])}</td></tr>`).join("")+"</table>"}
+function rpiTable(){const rows=[[t("do")+" (mg/L)","≥6.5","4.6-6.5","2.0-4.5","<2.0"],
+[t("bod")+" (mg/L)","≤3.0","3.0-4.9","5.0-15.0",">15.0"],[t("ss")+" (mg/L)","≤20","20-49.9","50-100",">100"],
+[t("nh3")+" (mg/L)","≤0.50","0.50-0.99","1.00-3.00",">3.00"],[t("points"),"1","3","6","10"]];
+ $("r-table").innerHTML="<table><tr><th>"+t("item")+"</th><th>"+t("non_or_slightly_polluted")+"</th><th>"+
+ t("lightly_polluted")+"</th><th>"+t("moderately_polluted")+"</th><th>"+t("severely_polluted")+"</th></tr>"+
+ rows.map(r=>"<tr>"+r.map((v,i)=>`<td${i===0?' style="text-align:left"':""}>${v}</td>`).join("")+"</tr>").join("")+"</table>"}
+async function calcCls(){try{const o=await post("/api/classify",{ph:num("k-ph"),do_mg_l:num("k-do"),bod5_mg_l:num("k-bod"),
+ ss_mg_l:num("k-ss"),nh3n_mg_l:num("k-nh3"),tp_mg_l:num("k-tp")});
+ const name=c=>lang==="zh"?"甲乙丙丁戊"["ABCDE".indexOf(c)]+"類":"Class "+c;
+ const head=`<tr><th>${t("class")}</th><th>pH</th><th>DO</th><th>BOD</th><th>SS</th><th>NH3-N</th><th>TP</th><th>${t("result")}</th></tr>`;
+ const cell=v=>v===null||v===undefined?`<td>${t("na")}</td>`:v?`<td class="pass">${t("pass")}</td>`:`<td class="fail">${t("fail")}</td>`;
+ $("k-out").innerHTML=`<div class="row"><span>${t("bestClass")}:</span><span class="big">${o.best_class?name(o.best_class):t("beyond")}</span></div>`+
+ "<table>"+head+o.classes.map(c=>`<tr><td>${name(c.class)}</td>${cell(c.items.ph)}${cell(c.items.do)}${cell(c.items.bod5)}${cell(c.items.ss)}${cell(c.items.nh3n)}${cell(c.items.tp)}${cell(c.pass)}</tr>`).join("")+"</table>";
+}catch(e){$("k-out").textContent=t("err")}}
+function sampleCsv(){const r=t("sRpi"),c=t("sCtsi");
+ return "name,do,bod,ss,nh3,sd,chla,tp_ug,ph,tp_mg\n"+
+ r.map((s,i)=>`${s[0]},${s[1]},${s[2]},${s[3]},${s[4]},${c[i][1]},${c[i][2]},${c[i][3]},7.${2+i},${(c[i][3]/1000).toFixed(3)}`).join("\n")}
+function parseCsv(txt){const lines=txt.trim().split(/\r?\n/).filter(x=>x.trim());if(lines.length<2)return[];
+ const h=lines[0].split(",").map(x=>x.trim().toLowerCase());
+ return lines.slice(1).map(l=>{const v=l.split(",").map(x=>x.trim());const o={};
+  h.forEach((k,i)=>o[k]=v[i]);const n=k=>o[k]===""||o[k]===undefined?null:Number(o[k]);
+  return{name:o.name||"",do_mg_l:n("do"),bod5_mg_l:n("bod"),ss_mg_l:n("ss"),nh3n_mg_l:n("nh3"),
+   sd_m:n("sd"),chla_ug_l:n("chla"),tp_ug_l:n("tp_ug"),ph:n("ph"),tp_mg_l:n("tp_mg")}}) }
+async function calcBatch(){try{const rows=parseCsv($("b-csv").value);
+ const o=await post("/api/batch",{rows});lastBatch=o.results;$("b-dl").classList.remove("hide");
+ const name=c=>!c?t("beyond"):(lang==="zh"?"甲乙丙丁戊"["ABCDE".indexOf(c)]+"類":"Class "+c);
+ $("b-out").innerHTML="<table><tr><th>"+t("station")+"</th><th>RPI</th><th>"+t("level")+"</th><th>CTSI</th><th>"+
+  t("level")+"</th><th>"+t("bestClass")+"</th></tr>"+
+  o.results.map(r=>`<tr><td style="text-align:left">${r.name}</td><td>${r.rpi?r.rpi.rpi.toFixed(2):t("na")}</td>`+
+   `<td>${r.rpi?badge(r.rpi.level):t("na")}</td><td>${r.ctsi?r.ctsi.ctsi.toFixed(2):t("na")}</td>`+
+   `<td>${r.ctsi?badge(r.ctsi.level):t("na")}</td><td>${r.classify?name(r.classify.best_class):t("na")}</td></tr>`).join("")+"</table>"+
+  o.results.filter(r=>r.rpi).map(r=>bar(r.name,r.rpi.rpi,10,"RPI "+r.rpi.rpi.toFixed(2))).join("");
+}catch(e){$("b-out").textContent=t("err")}}
+function applyLang(){document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+ document.documentElement.lang=lang==="zh"?"zh-Hant":"en";$("langBtn").textContent=lang==="zh"?"English":"Traditional Chinese";
+ rpiTable();clsTable();calcRpi();calcCtsi();calcCls();
+ if(!$("b-csv").value)$("b-csv").value=sampleCsv(); if(lastBatch)calcBatch()}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
+ document.querySelectorAll("#tabs [data-tab]").forEach(x=>x.classList.toggle("on",x===b));
+ ["rpi","ctsi","cls","batch"].forEach(k=>$("sec-"+k).classList.toggle("hide",k!==b.dataset.tab))});
+$("langBtn").onclick=()=>{lang=lang==="zh"?"en":"zh";$("b-csv").value="";lastBatch=null;applyLang()};
+$("r-go").onclick=calcRpi;$("c-go").onclick=calcCtsi;$("k-go").onclick=calcCls;$("b-go").onclick=calcBatch;
+let si=0;$("r-sample").onclick=()=>{const s=t("sRpi")[si++%3];
+ $("r-do").value=s[1];$("r-bod").value=s[2];$("r-ss").value=s[3];$("r-nh3").value=s[4];calcRpi()};
+let ci=0;$("c-sample").onclick=()=>{const s=t("sCtsi")[ci++%3];
+ $("c-sd").value=s[1];$("c-chla").value=s[2];$("c-tp").value=s[3];calcCtsi()};
+$("k-sample").onclick=()=>{const v=[7.0,7.0,0.8,10,0.05,0.01];
+ ["k-ph","k-do","k-bod","k-ss","k-nh3","k-tp"].forEach((id,i)=>$(id).value=v[i]);calcCls()};
+$("b-sample").onclick=()=>{$("b-csv").value=sampleCsv();calcBatch()};
+$("b-file").onchange=async e=>{const f=e.target.files[0];if(f){$("b-csv").value=await f.text();calcBatch()}};
+$("b-dl").onclick=()=>{if(!lastBatch)return;
+ const csv="name,rpi,rpi_level,ctsi,ctsi_level,best_class\n"+lastBatch.map(r=>
+ [r.name,r.rpi?.rpi??"",r.rpi?.level??"",r.ctsi?.ctsi??"",r.ctsi?.level??"",r.classify?.best_class??""].join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
+ a.download="water-quality-results.csv";a.click()};
+applyLang();
+</script></body></html>

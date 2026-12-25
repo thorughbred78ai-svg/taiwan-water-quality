@@ -1,0 +1,14 @@
+[Unit]
+Description=Taiwan Water Quality RPI/CTSI Calculator (Rust axum)
+After=network.target
+
+[Service]
+ExecStart=%h/projects/taiwan-water-quality/target/release/taiwan-water-quality
+WorkingDirectory=%h/projects/taiwan-water-quality
+Environment=IDLE_TIMEOUT_SECS=600
+Environment=MIMALLOC_ARENA_EAGER_COMMIT=0 MIMALLOC_PURGE_DELAY=0
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

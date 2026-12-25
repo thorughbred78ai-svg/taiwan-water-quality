@@ -1,0 +1,8 @@
+[Unit]
+Description=Taiwan Water Quality RPI/CTSI Calculator socket
+
+[Socket]
+ListenStream=127.0.0.1:8903
+
+[Install]
+WantedBy=sockets.target
