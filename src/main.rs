@@ -30,7 +30,7 @@ fn spawn_idle() {
 async fn listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
     let fds: i32 = std::env::var("LISTEN_FDS").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     if fds >= 1 { use std::os::unix::io::FromRawFd; let s = unsafe { std::net::TcpListener::from_raw_fd(3) }; s.set_nonblocking(true)?; return tokio::net::TcpListener::from_std(s); }
-    tokio::net::TcpListener::bind(addr).await
+    tokio::net::TcpListener::bind(&addr).await
 }
 fn err(msg: &str) -> (StatusCode, Json<serde_json::Value>) {
     (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": msg})))
@@ -190,11 +190,14 @@ async fn main() {
         .route("/api/batch", post(api_batch))
         .layer(middleware::from_fn(track));
     let port: u16 = std::env::var("PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(8903);
-    let addr = format!("127.0.0.1:{port}");
-    let listener = listener(&addr).await.expect("bind");
+    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{port}"));
+    let listener = match listener(&addr).await {
+        Ok(v) => v,
+        Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
+    };
     eprintln!("taiwan-water-quality listening on {addr}");
     spawn_idle();
-    axum::serve(listener, app).await.expect("serve");
+    if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
 }
 
 #[cfg(test)]

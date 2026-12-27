@@ -1,6 +1,6 @@
 [package]
 name = "taiwan-water-quality"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "台灣水質指標 RPI/CTSI 計算 Taiwan Water Quality RPI/CTSI Calculator：Rust axum 單一服務"
 license = "MIT"
