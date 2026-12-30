@@ -13,25 +13,9 @@ use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 #[cfg(feature = "mimalloc")]
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+service_core::define_global_allocator!();
 
 const INDEX: &str = include_str!("index.html");
-static LAST: AtomicU64 = AtomicU64::new(0);
-fn now() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) }
-async fn track(req: Request, next: Next) -> axum::response::Response { LAST.store(now(), Ordering::Relaxed); next.run(req).await }
-fn spawn_idle() {
-    LAST.store(now(), Ordering::Relaxed);
-    let t: u64 = std::env::var("IDLE_TIMEOUT_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(600);
-    if t == 0 { return; }
-    tokio::spawn(async move { loop { tokio::time::sleep(std::time::Duration::from_secs(5)).await;
-        if now().saturating_sub(LAST.load(Ordering::Relaxed)) >= t { std::process::exit(0); } } });
-}
-async fn listener(addr: &str) -> std::io::Result<tokio::net::TcpListener> {
-    let fds: i32 = std::env::var("LISTEN_FDS").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
-    if fds >= 1 { use std::os::unix::io::FromRawFd; let s = unsafe { std::net::TcpListener::from_raw_fd(3) }; s.set_nonblocking(true)?; return tokio::net::TcpListener::from_std(s); }
-    tokio::net::TcpListener::bind(&addr).await
-}
 fn err(msg: &str) -> (StatusCode, Json<serde_json::Value>) {
     (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": msg})))
 }
@@ -188,16 +172,20 @@ async fn main() {
         .route("/api/ctsi", post(api_ctsi))
         .route("/api/classify", post(api_classify))
         .route("/api/batch", post(api_batch))
-        .layer(middleware::from_fn(track));
+        ;
     let port: u16 = std::env::var("PORT").ok().and_then(|v| v.parse().ok()).unwrap_or(8903);
-    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| format!("127.0.0.1:{port}"));
-    let listener = match listener(&addr).await {
+    let addr = service_core::resolve_bind(std::env::var("BIND_ADDR").ok().as_deref(), None, port);
+    let listener = match service_core::runtime::make_listener(&addr).await {
         Ok(v) => v,
         Err(e) => { eprintln!("error: cannot bind {addr}: {e} (address already in use or invalid; set PORT or BIND_ADDR to a free address)"); std::process::exit(1); }
     };
     eprintln!("taiwan-water-quality listening on {addr}");
-    spawn_idle();
-    if let Err(e) = axum::serve(listener, app).await { eprintln!("error: server failed: {e}"); std::process::exit(1); }
+    let activity = std::sync::Arc::new(service_core::Activity::new());
+    let idle_secs = service_core::idle_secs_from_env();
+    let app = service_core::runtime::with_activity_tracking(app, activity.clone());
+    if let Err(e) = axum::serve(listener, app)
+        .with_graceful_shutdown(service_core::runtime::shutdown_signal(activity, idle_secs))
+        .await { eprintln!("error: server failed: {e }"); std::process::exit(1); }
 }
 
 #[cfg(test)]
