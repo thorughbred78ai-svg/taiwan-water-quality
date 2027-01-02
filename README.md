@@ -16,7 +16,7 @@
 
 # 台灣水質指標 RPI / CTSI 計算 Taiwan Water Quality RPI/CTSI Calculator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-axum-orange.svg)](https://www.rust-lang.org/)
 [![Release](https://img.shields.io/github/v/release/thorughbred78ai-svg/taiwan-water-quality)](https://github.com/thorughbred78ai-svg/taiwan-water-quality/releases)
 
@@ -159,3 +159,6 @@ By default the server binds `127.0.0.1` on its default port. Set `PORT` to chang
   Offline: local service starts offline; CDN/tiles/upstream data need connectivity.
 - 截圖：docs/screenshot.png 存在，但為改版前擷取、本批未重拍，日夜主題外觀以實機為準（缺口如實）。
 - 授權/作者：MIT · HHHuang。無密鑰、無個資；金鑰一律由使用者本機填入。
+
+
+Dual-licensed under MIT OR Apache-2.0; see `LICENSE` and `LICENSE-APACHE`. 本專案採 MIT OR Apache-2.0 雙授權。
